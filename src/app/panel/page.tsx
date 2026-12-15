@@ -54,9 +54,14 @@ async function Resumen({ searchParams }: { searchParams: PageProps<"/panel">["se
 
       <div className="flex items-center justify-between gap-3">
         <h2 className={`${titulo} text-2xl`}>establecimientos.</h2>
-        <Link href="/panel/establecimientos/nuevo" className={botonPrincipal}>
-          + Nuevo
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/panel/establecimientos/importar" className={botonSecundario}>
+            Cargar CSV
+          </Link>
+          <Link href="/panel/establecimientos/nuevo" className={botonPrincipal}>
+            + Nuevo
+          </Link>
+        </div>
       </div>
 
       {lista.length === 0 && <p className="text-suave">Todavía no hay establecimientos.</p>}

@@ -1,7 +1,8 @@
 // Convierte los dos colores de marca de un establecimiento en la paleta completa de su página.
 // Calcula el color del texto según el contraste, para que siempre se pueda leer.
 
-export const COLOR_HEX = /^#[0-9A-Fa-f]{6}$/;
+import { COLOR_HEX } from "./establecimiento";
+export { COLOR_HEX };
 
 function rgb(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);

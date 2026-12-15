@@ -4,7 +4,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabase } from "@/lib/supabase";
-import { COLOR_HEX } from "@/lib/colores";
+import {
+  validarEstablecimiento,
+  type EntradaEstablecimiento,
+  type FilaEstablecimiento,
+} from "@/lib/establecimiento";
+
+const MAX_FILAS_CSV = 500;
 import { claveCorrecta, crearToken, DURACION_SEGUNDOS, exigirSesion, NOMBRE_COOKIE } from "@/lib/sesion";
 
 export type EstadoFormulario = { error?: string; ok?: string };
@@ -31,8 +37,6 @@ export async function salir(): Promise<void> {
   redirect("/panel/entrar");
 }
 
-const RESERVADOS = new Set(["panel", "api", "_next", "favicon.ico"]);
-
 function texto(datos: FormData, campo: string): string {
   return String(datos.get(campo) ?? "").trim();
 }
@@ -40,42 +44,20 @@ function texto(datos: FormData, campo: string): string {
 export async function guardarEstablecimiento(_: EstadoFormulario, datos: FormData): Promise<EstadoFormulario> {
   await exigirSesion();
   const id = texto(datos, "id");
-  const slug = texto(datos, "slug").toLowerCase();
-  const nombre = texto(datos, "nombre");
-  const subtitulo = texto(datos, "subtitulo");
-  const enlaceGoogle = texto(datos, "enlace_google");
-  const fotoUrl = texto(datos, "foto_url");
-  const fotoCredito = texto(datos, "foto_credito");
-  const logoUrl = texto(datos, "logo_url");
-  const colorPrincipal = texto(datos, "color_principal").toUpperCase();
-  const colorFondo = texto(datos, "color_fondo").toUpperCase();
-  const activo = datos.get("activo") === "on";
-
-  if (!nombre || nombre.length > 80) return { error: "Escriba el nombre (máximo 80 caracteres)." };
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length > 60)
-    return { error: "El enlace solo puede tener letras minúsculas sin tildes, números y guiones. Ej.: bruma o cafe-centro." };
-  if (RESERVADOS.has(slug)) return { error: "Ese enlace está reservado. Elija otro." };
-  if (subtitulo.length > 80) return { error: "El subtítulo puede tener máximo 80 caracteres." };
-  if (enlaceGoogle && !/^https:\/\/\S+$/.test(enlaceGoogle))
-    return { error: "El enlace de Google debe empezar con https://" };
-  if (fotoUrl && !/^https:\/\/\S+$/.test(fotoUrl)) return { error: "La dirección de la foto debe empezar con https://" };
-  if (logoUrl && !/^https:\/\/\S+$/.test(logoUrl)) return { error: "La dirección del logo debe empezar con https://" };
-  if (!COLOR_HEX.test(colorPrincipal) || !COLOR_HEX.test(colorFondo))
-    return { error: "Los colores deben tener el formato #RRGGBB. Ej.: #3A2619" };
-  if (fotoCredito.length > 120) return { error: "El crédito de la foto puede tener máximo 120 caracteres." };
-
-  const fila = {
-    slug,
-    nombre,
-    subtitulo: subtitulo || null,
-    enlace_google: enlaceGoogle || null,
-    foto_url: fotoUrl || null,
-    foto_credito: fotoCredito || null,
-    logo_url: logoUrl || null,
-    color_principal: colorPrincipal,
-    color_fondo: colorFondo,
-    activo,
-  };
+  const v = validarEstablecimiento({
+    nombre: texto(datos, "nombre"),
+    slug: texto(datos, "slug"),
+    subtitulo: texto(datos, "subtitulo"),
+    enlace_google: texto(datos, "enlace_google"),
+    foto_url: texto(datos, "foto_url"),
+    foto_credito: texto(datos, "foto_credito"),
+    logo_url: texto(datos, "logo_url"),
+    color_principal: texto(datos, "color_principal"),
+    color_fondo: texto(datos, "color_fondo"),
+    activo: datos.get("activo") === "on",
+  });
+  if ("error" in v) return { error: v.error };
+  const fila = v.fila;
 
   const db = supabase().from("establecimientos");
   const { data, error } = id
@@ -98,4 +80,76 @@ export async function marcarLeido(comentarioId: string, leido: boolean): Promise
   await exigirSesion();
   const { error } = await supabase().from("comentarios").update({ leido }).eq("id", comentarioId);
   if (error) throw error;
+}
+
+export type ResultadoImportacion = {
+  creados: number;
+  actualizados: number;
+  errores: { fila: number; error: string }[];
+};
+
+/**
+ * Carga masiva desde CSV. Valida cada fila con las mismas reglas del formulario.
+ * Si el enlace ya existe, actualiza ese establecimiento; si no, lo crea. Las filas con error no se guardan.
+ */
+export async function importarEstablecimientos(
+  entradas: (EntradaEstablecimiento & { fila: number })[],
+): Promise<ResultadoImportacion | { error: string }> {
+  await exigirSesion();
+  if (!Array.isArray(entradas) || entradas.length === 0) return { error: "El archivo no tiene filas para importar." };
+  if (entradas.length > MAX_FILAS_CSV) return { error: `El archivo tiene más de ${MAX_FILAS_CSV} filas. Divídalo en partes.` };
+
+  // Traer los establecimientos que ya existen con esos enlaces.
+  const enlaces = [...new Set(entradas.map((e) => String(e.slug ?? "").trim().toLowerCase()).filter(Boolean))];
+  const { data: existentes, error: e1 } = await supabase()
+    .from("establecimientos")
+    .select("slug, nombre, subtitulo, enlace_google, foto_url, foto_credito, logo_url, color_principal, color_fondo, activo")
+    .in("slug", enlaces);
+  if (e1) {
+    console.error("No se pudo revisar los enlaces existentes", e1);
+    return { error: "No se pudo importar. Inténtelo de nuevo." };
+  }
+  const actuales = new Map((existentes ?? []).map((x) => [x.slug as string, x]));
+
+  const errores: ResultadoImportacion["errores"] = [];
+  const validas: FilaEstablecimiento[] = [];
+  const vistos = new Set<string>();
+  for (const e of entradas) {
+    // Si el establecimiento ya existe, las celdas vacías conservan el dato que ya tenía.
+    const actual = actuales.get(String(e.slug ?? "").trim().toLowerCase());
+    const conservar = (nuevo: string | undefined, viejo: string | null | undefined) =>
+      nuevo && nuevo.trim() ? nuevo : (viejo ?? "");
+    const combinada: EntradaEstablecimiento = actual
+      ? {
+          ...e,
+          nombre: conservar(e.nombre, actual.nombre),
+          subtitulo: conservar(e.subtitulo, actual.subtitulo),
+          enlace_google: conservar(e.enlace_google, actual.enlace_google),
+          foto_url: conservar(e.foto_url, actual.foto_url),
+          foto_credito: conservar(e.foto_credito, actual.foto_credito),
+          logo_url: conservar(e.logo_url, actual.logo_url),
+          color_principal: conservar(e.color_principal, actual.color_principal),
+          color_fondo: conservar(e.color_fondo, actual.color_fondo),
+          activo: e.activo ?? actual.activo,
+        }
+      : e;
+    const v = validarEstablecimiento(combinada);
+    if ("error" in v) errores.push({ fila: e.fila, error: v.error });
+    else if (vistos.has(v.fila.slug)) errores.push({ fila: e.fila, error: `El enlace "${v.fila.slug}" está repetido en el archivo.` });
+    else {
+      vistos.add(v.fila.slug);
+      validas.push(v.fila);
+    }
+  }
+  if (validas.length === 0) return { creados: 0, actualizados: 0, errores };
+
+  const { error: e2 } = await supabase().from("establecimientos").upsert(validas, { onConflict: "slug" });
+  if (e2) {
+    console.error("No se pudo importar", e2);
+    return { error: "No se pudo importar. Inténtelo de nuevo." };
+  }
+
+  revalidatePath("/panel");
+  const actualizados = validas.filter((v) => actuales.has(v.slug)).length;
+  return { creados: validas.length - actualizados, actualizados, errores };
 }
