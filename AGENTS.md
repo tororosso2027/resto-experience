@@ -50,8 +50,8 @@ Estas reglas aplican a cualquier asistente de IA que trabaje en este proyecto. S
 - Los archivos `.env*` están en `.gitignore` (excepto `.env.example`).
 
 ### Vercel
-- **Proyecto en Vercel:** resto-experience. **Dirección publicada:** [pendiente, entrega 5]
-- Conectado al repositorio de GitHub: [pendiente, entrega 5]. Si sí, cada cambio en `main` se publica solo.
+- **Proyecto en Vercel:** resto-experience. **Dirección publicada:** https://resto-experience-resto21.vercel.app
+- Conectado al repositorio de GitHub: sí. Si sí, cada cambio en `main` se publica solo.
 - Las variables de entorno van en Vercel > Settings > Environment Variables.
 - Después de cambiar una variable hay que volver a publicar: Deployments > menú (⋯) de la última publicación > **Redeploy**.
 - Acceso al panel: **contraseña única del equipo** (`CLAVE_EQUIPO`). La experiencia del cliente es pública.
@@ -62,7 +62,7 @@ Estas reglas aplican a cualquier asistente de IA que trabaje en este proyecto. S
 - Seguridad por filas (RLS) activada en todas las tablas.
 - `supabase/esquema.sql` crea las tablas y `supabase/datos_iniciales.sql` carga los catálogos. Se ejecutan en Supabase > SQL Editor.
 - Los cambios posteriores van en `supabase/migraciones/`, numerados (`002_...sql`, `003_...sql`) y se aplican en orden. Cada uno debe poder ejecutarse más de una vez sin dañar nada.
-- **Tablas principales:** establecimientos, categorias, comentarios, eventos (visitas y clics). Migraciones aplicadas: 002_permisos_servidor.sql.
+- **Tablas principales:** establecimientos, categorias, comentarios, eventos (visitas y clics). Migraciones: 002_permisos_servidor.sql (aplicada), 003_marca_establecimiento.sql (logo y colores por establecimiento).
 
 ### Variables de entorno
 | Nombre | Qué es |

@@ -38,7 +38,7 @@ export default function ListaComentarios({ comentarios, vacio }: { comentarios: 
           <li key={c.id} className={`${tarjeta} ${c.leido ? "opacity-70" : ""}`}>
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-suave">
               <span>{c.fecha}</span>
-              {!c.leido && <span className="rounded-full bg-tierra px-2.5 py-0.5 text-xs text-boton-tinta">Nuevo</span>}
+              {!c.leido && <span className="rounded-full bg-[#F7E9A0] px-2.5 py-0.5 font-[family-name:var(--font-resto-mono)] text-[11px] uppercase tracking-[0.08em] text-[#0B0B0A]">nuevo</span>}
             </div>
             <ul className="mt-2 flex flex-wrap gap-1.5">
               {c.categorias.map((n) => (

@@ -9,6 +9,9 @@ export type Establecimiento = {
   enlace_google: string | null;
   foto_url: string | null;
   foto_credito: string | null;
+  logo_url: string | null;
+  color_principal: string;
+  color_fondo: string;
 };
 
 export type Categoria = { id: number; nombre: string };
@@ -21,7 +24,7 @@ export async function buscarEstablecimiento(slug: string): Promise<Establecimien
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return null;
   const { data, error } = await supabase()
     .from("establecimientos")
-    .select("id, slug, nombre, subtitulo, enlace_google, foto_url, foto_credito")
+    .select("id, slug, nombre, subtitulo, enlace_google, foto_url, foto_credito, logo_url, color_principal, color_fondo")
     .eq("slug", slug)
     .eq("activo", true)
     .maybeSingle();

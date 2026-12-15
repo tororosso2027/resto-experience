@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { exigirSesion } from "@/lib/sesion";
 import { listarCategorias } from "@/lib/datos";
 import { comentariosDe, obtenerEstablecimiento } from "@/lib/panel";
 import { fechaHora } from "@/lib/formato";
-import { contenedor, tarjeta } from "../../estilos";
+import { contenedor, tarjeta, titulo } from "../../estilos";
 import FormEstablecimiento from "../FormEstablecimiento";
 import ListaComentarios from "./ListaComentarios";
 
@@ -36,15 +37,17 @@ async function Contenido({
   const est = await obtenerEstablecimiento(id);
   if (!est) notFound();
   const [comentarios, categorias] = await Promise.all([comentariosDe(est.id, soloSinLeer), listarCategorias()]);
+  const host = (await headers()).get("host") ?? "";
+  const direccion = `${host.startsWith("localhost") ? "http" : "https"}://${host}/${est.slug}`;
   const nombres = Object.fromEntries(categorias.map((c) => [c.id, c.nombre]));
 
   return (
     <>
-      <h1 className="font-serif text-3xl font-semibold">{est.nombre}</h1>
+      <h1 className={`${titulo} text-3xl`}>{est.nombre}</h1>
 
       <section className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-serif text-2xl font-semibold">Comentarios privados</h2>
+          <h2 className={`${titulo} text-2xl`}>comentarios privados.</h2>
           <nav className="flex gap-2 text-sm" aria-label="Filtro de comentarios">
             <a
               href={`/panel/establecimientos/${est.id}`}
@@ -76,9 +79,12 @@ async function Contenido({
       </section>
 
       <section className="flex flex-col gap-3">
-        <h2 className="font-serif text-2xl font-semibold">Datos del establecimiento</h2>
+        <h2 className={`${titulo} text-2xl`}>datos del establecimiento.</h2>
         <p className="text-sm text-suave">
-          Dirección para el NFC/QR: <strong className="text-tinta">su-dominio/{est.slug}</strong> (el dominio se define al publicar en Vercel).
+          Dirección para el NFC/QR:{" "}
+          <a href={`/${est.slug}`} target="_blank" className="break-all font-[family-name:var(--font-resto-mono)] text-tinta underline">
+            {direccion}
+          </a>
         </p>
         <div className={tarjeta}>
           <FormEstablecimiento est={est} />

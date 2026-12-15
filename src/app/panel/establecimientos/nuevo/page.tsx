@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { exigirSesion } from "@/lib/sesion";
-import { contenedor, tarjeta } from "../../estilos";
+import { contenedor, tarjeta, titulo } from "../../estilos";
 import FormEstablecimiento from "../FormEstablecimiento";
 
 export default function Nuevo() {
@@ -10,7 +10,7 @@ export default function Nuevo() {
       <Link href="/panel" className="text-suave">
         ← Volver al panel
       </Link>
-      <h1 className="font-serif text-3xl font-semibold">Nuevo establecimiento</h1>
+      <h1 className={`${titulo} text-3xl`}>nuevo establecimiento.</h1>
       <Suspense fallback={<p className="text-suave">Cargando…</p>}>
         <Protegido />
       </Suspense>

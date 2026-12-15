@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buscarEstablecimiento, listarCategorias } from "@/lib/datos";
 import Experiencia from "./Experiencia";
+import { paleta } from "@/lib/colores";
 
 export const metadata: Metadata = {
   title: "Comparta su experiencia",
@@ -22,7 +23,15 @@ async function Contenido({ params }: { params: PageProps<"/[slug]">["params"] })
   const { slug } = await params;
   const [est, categorias] = await Promise.all([buscarEstablecimiento(slug), listarCategorias()]);
   if (!est) notFound();
-  return <Experiencia est={est} categorias={categorias} />;
+  // Los colores de marca del establecimiento se aplican a toda su página.
+  return (
+    <div
+      style={paleta(est.color_principal, est.color_fondo) as React.CSSProperties}
+      className="flex min-h-svh flex-col bg-[color-mix(in_srgb,var(--fondo)_88%,var(--tinta))]"
+    >
+      <Experiencia est={est} categorias={categorias} />
+    </div>
+  );
 }
 
 function Cargando() {

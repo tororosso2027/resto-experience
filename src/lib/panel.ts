@@ -9,6 +9,9 @@ export type EstablecimientoCompleto = {
   enlace_google: string | null;
   foto_url: string | null;
   foto_credito: string | null;
+  logo_url: string | null;
+  color_principal: string;
+  color_fondo: string;
   activo: boolean;
   creado_en: string;
 };
@@ -34,7 +37,7 @@ export function desdeDe(periodo: Periodo): string | null {
 export async function listarEstablecimientos(): Promise<EstablecimientoCompleto[]> {
   const { data, error } = await supabase()
     .from("establecimientos")
-    .select("id, slug, nombre, subtitulo, enlace_google, foto_url, foto_credito, activo, creado_en")
+    .select("id, slug, nombre, subtitulo, enlace_google, foto_url, foto_credito, logo_url, color_principal, color_fondo, activo, creado_en")
     .order("nombre");
   if (error) throw error;
   return data ?? [];
@@ -44,7 +47,7 @@ export async function obtenerEstablecimiento(id: string): Promise<Establecimient
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const { data, error } = await supabase()
     .from("establecimientos")
-    .select("id, slug, nombre, subtitulo, enlace_google, foto_url, foto_credito, activo, creado_en")
+    .select("id, slug, nombre, subtitulo, enlace_google, foto_url, foto_credito, logo_url, color_principal, color_fondo, activo, creado_en")
     .eq("id", id)
     .maybeSingle();
   if (error) throw error;

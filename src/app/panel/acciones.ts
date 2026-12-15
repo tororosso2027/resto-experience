@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabase } from "@/lib/supabase";
+import { COLOR_HEX } from "@/lib/colores";
 import { claveCorrecta, crearToken, DURACION_SEGUNDOS, exigirSesion, NOMBRE_COOKIE } from "@/lib/sesion";
 
 export type EstadoFormulario = { error?: string; ok?: string };
@@ -45,6 +46,9 @@ export async function guardarEstablecimiento(_: EstadoFormulario, datos: FormDat
   const enlaceGoogle = texto(datos, "enlace_google");
   const fotoUrl = texto(datos, "foto_url");
   const fotoCredito = texto(datos, "foto_credito");
+  const logoUrl = texto(datos, "logo_url");
+  const colorPrincipal = texto(datos, "color_principal").toUpperCase();
+  const colorFondo = texto(datos, "color_fondo").toUpperCase();
   const activo = datos.get("activo") === "on";
 
   if (!nombre || nombre.length > 80) return { error: "Escriba el nombre (máximo 80 caracteres)." };
@@ -55,6 +59,9 @@ export async function guardarEstablecimiento(_: EstadoFormulario, datos: FormDat
   if (enlaceGoogle && !/^https:\/\/\S+$/.test(enlaceGoogle))
     return { error: "El enlace de Google debe empezar con https://" };
   if (fotoUrl && !/^https:\/\/\S+$/.test(fotoUrl)) return { error: "La dirección de la foto debe empezar con https://" };
+  if (logoUrl && !/^https:\/\/\S+$/.test(logoUrl)) return { error: "La dirección del logo debe empezar con https://" };
+  if (!COLOR_HEX.test(colorPrincipal) || !COLOR_HEX.test(colorFondo))
+    return { error: "Los colores deben tener el formato #RRGGBB. Ej.: #3A2619" };
   if (fotoCredito.length > 120) return { error: "El crédito de la foto puede tener máximo 120 caracteres." };
 
   const fila = {
@@ -64,6 +71,9 @@ export async function guardarEstablecimiento(_: EstadoFormulario, datos: FormDat
     enlace_google: enlaceGoogle || null,
     foto_url: fotoUrl || null,
     foto_credito: fotoCredito || null,
+    logo_url: logoUrl || null,
+    color_principal: colorPrincipal,
+    color_fondo: colorFondo,
     activo,
   };
 

@@ -99,11 +99,11 @@ export default function Experiencia({ est, categorias }: { est: Establecimiento;
               <img src={est.foto_url} alt="" className="block h-full w-full object-cover" />
             ) : (
               // Mientras el establecimiento no tenga foto, se muestra un fondo en sus colores.
-              <div className="h-full bg-[radial-gradient(circle_at_70%_30%,#9a6b45_0%,#3a2619_70%)]" />
+              <div className="h-full bg-[radial-gradient(circle_at_70%_30%,color-mix(in_srgb,var(--boton)_55%,white)_0%,var(--boton)_70%)]" />
             )}
           </div>
           <div className="flex flex-1 flex-col gap-3.5 px-[26px] pt-7 pb-8">
-            <Marca nombre={est.nombre} className="text-3xl leading-none" />
+            <Marca nombre={est.nombre} logo={est.logo_url} alto="h-14" className="text-3xl leading-none" />
             {est.subtitulo && <p className="-mt-2.5 text-sm text-suave">{est.subtitulo}</p>}
             <h1 className="font-serif text-[38px] font-semibold leading-[1.08]">Gracias por acompañarnos.</h1>
             <p className="text-lg">Valoramos su opinión para mejorar nuestro servicio.</p>
@@ -120,7 +120,7 @@ export default function Experiencia({ est, categorias }: { est: Establecimiento;
 
       {pantalla === "canal" && (
         <section aria-label="Selección del canal" className="flex flex-1 flex-col">
-          <Arriba nombre={est.nombre} onVolver={() => ir("bienvenida")} />
+          <Arriba nombre={est.nombre} logo={est.logo_url} onVolver={() => ir("bienvenida")} />
           <div className="flex flex-1 flex-col gap-3.5 px-[26px] pt-7 pb-8">
             <h2 className="font-serif text-[32px] font-semibold leading-[1.08]">
               ¿Cómo desea compartir su experiencia?
@@ -170,7 +170,7 @@ export default function Experiencia({ est, categorias }: { est: Establecimiento;
 
       {pantalla === "formulario" && (
         <section aria-label="Formulario privado" className="flex flex-1 flex-col">
-          <Arriba nombre={est.nombre} onVolver={() => ir("canal")} />
+          <Arriba nombre={est.nombre} logo={est.logo_url} onVolver={() => ir("canal")} />
           <form className="flex flex-1 flex-col gap-3.5 px-[26px] pt-7 pb-8" noValidate onSubmit={enviar}>
             <h2 className="font-serif text-[32px] font-semibold leading-[1.08]">Queremos conocer su experiencia.</h2>
             <p className="text-suave">
@@ -228,7 +228,7 @@ export default function Experiencia({ est, categorias }: { est: Establecimiento;
       {pantalla === "confirmacion" && (
         <section aria-label="Confirmación" className="flex flex-1 flex-col justify-center gap-[18px] px-[26px] py-8 text-center">
           <div className="mx-auto grid h-[72px] w-[72px] place-items-center rounded-full border-[1.5px] border-tierra" aria-hidden="true">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#9a6b45" strokeWidth="2">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-tierra">
               <path d="M5 12.5l4.5 4.5L19 7.5" />
             </svg>
           </div>
@@ -252,17 +252,21 @@ export default function Experiencia({ est, categorias }: { est: Establecimiento;
   );
 }
 
-function Marca({ nombre, className = "" }: { nombre: string; className?: string }) {
+function Marca({ nombre, logo, className = "", alto }: { nombre: string; logo?: string | null; className?: string; alto: string }) {
+  if (logo) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={logo} alt={nombre} className={`${alto} w-auto max-w-[70%] object-contain object-left`} />;
+  }
   return <span className={`font-serif font-semibold tracking-[0.12em] ${className}`}>{nombre}</span>;
 }
 
-function Arriba({ nombre, onVolver }: { nombre: string; onVolver: () => void }) {
+function Arriba({ nombre, logo, onVolver }: { nombre: string; logo: string | null; onVolver: () => void }) {
   return (
     <div className="flex items-center justify-between px-4 pt-2.5">
       <button type="button" className={discreto} onClick={onVolver}>
         ← Atrás
       </button>
-      <Marca nombre={nombre} className="text-xl" />
+      <Marca nombre={nombre} logo={logo} alto="h-7" className="text-xl" />
     </div>
   );
 }

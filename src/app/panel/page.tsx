@@ -3,7 +3,7 @@ import Link from "next/link";
 import { exigirSesion } from "@/lib/sesion";
 import { cifrasDe, listarEstablecimientos, PERIODOS, type Periodo } from "@/lib/panel";
 import { salir } from "./acciones";
-import { botonPrincipal, botonSecundario, contenedor, tarjeta } from "./estilos";
+import { botonPrincipal, botonSecundario, contenedor, etiqueta, tarjeta, titulo } from "./estilos";
 
 export default function Panel({ searchParams }: PageProps<"/panel">) {
   return (
@@ -26,8 +26,8 @@ async function Resumen({ searchParams }: { searchParams: PageProps<"/panel">["se
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-serif text-xl font-semibold tracking-[0.12em]">RESTO</p>
-          <h1 className="font-serif text-3xl font-semibold">Panel del equipo</h1>
+          <p className={etiqueta}>[ resto experience ]</p>
+          <h1 className={`${titulo} text-4xl`}>panel del equipo.</h1>
         </div>
         <form action={salir}>
           <button type="submit" className={botonSecundario}>
@@ -53,7 +53,7 @@ async function Resumen({ searchParams }: { searchParams: PageProps<"/panel">["se
       </nav>
 
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-serif text-2xl font-semibold">Establecimientos</h2>
+        <h2 className={`${titulo} text-2xl`}>establecimientos.</h2>
         <Link href="/panel/establecimientos/nuevo" className={botonPrincipal}>
           + Nuevo
         </Link>
@@ -67,10 +67,10 @@ async function Resumen({ searchParams }: { searchParams: PageProps<"/panel">["se
           return (
             <li key={e.id} className={tarjeta}>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-serif text-2xl font-semibold">
+                <h3 className={`${titulo} text-2xl`}>
                   {e.nombre} {!e.activo && <span className="font-sans text-sm text-error">(inactivo)</span>}
                 </h3>
-                <span className="text-sm text-suave">/{e.slug}</span>
+                <span className={etiqueta}>/{e.slug}</span>
               </div>
               <dl className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <Dato titulo="Visitas" valor={c.visitas} />
@@ -96,9 +96,9 @@ async function Resumen({ searchParams }: { searchParams: PageProps<"/panel">["se
 
 function Dato({ titulo, valor }: { titulo: string; valor: number }) {
   return (
-    <div className="rounded-[10px] bg-fondo px-3 py-2">
-      <dt className="text-xs text-suave">{titulo}</dt>
-      <dd className="text-3xl font-medium tabular-nums">{valor.toLocaleString("es-CO")}</dd>
+    <div className="rounded-[10px] bg-[#F7E9A0] px-3 py-2 text-[#0B0B0A]">
+      <dt className="font-[family-name:var(--font-resto-mono)] text-[11px] uppercase tracking-[0.08em]">{titulo}</dt>
+      <dd className="font-[family-name:var(--font-resto-mono)] text-3xl font-medium tabular-nums">{valor.toLocaleString("es-CO")}</dd>
     </div>
   );
 }

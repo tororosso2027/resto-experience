@@ -36,6 +36,17 @@ export default function FormEstablecimiento({ est }: { est?: EstablecimientoComp
       <Campo etiqueta="Crédito de la foto (opcional)" ayuda="Ej.: Foto de Ana Pérez en Unsplash">
         <input name="foto_credito" maxLength={120} defaultValue={est?.foto_credito ?? ""} className={campo} />
       </Campo>
+      <Campo etiqueta="Dirección del logo (opcional)" ayuda="Enlace https:// a una imagen PNG o SVG, de preferencia con fondo transparente. Si lo deja vacío, se muestra el nombre.">
+        <input name="logo_url" type="url" defaultValue={est?.logo_url ?? ""} className={campo} />
+      </Campo>
+      <div className="grid grid-cols-2 gap-4">
+        <Campo etiqueta="Color principal" ayuda="Botones y detalles.">
+          <input name="color_principal" type="color" defaultValue={est?.color_principal ?? "#3A2619"} className={`${campo} h-11 p-1`} />
+        </Campo>
+        <Campo etiqueta="Color de fondo" ayuda="Fondo de la página.">
+          <input name="color_fondo" type="color" defaultValue={est?.color_fondo ?? "#F4EDE2"} className={`${campo} h-11 p-1`} />
+        </Campo>
+      </div>
       <label className="flex min-h-11 items-center gap-3">
         <input name="activo" type="checkbox" defaultChecked={est ? est.activo : true} className="h-5 w-5 accent-[#3a2619]" />
         <span>Activo (si lo desmarca, la página del establecimiento deja de abrir)</span>
