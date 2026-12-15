@@ -62,7 +62,7 @@ Estas reglas aplican a cualquier asistente de IA que trabaje en este proyecto. S
 - Seguridad por filas (RLS) activada en todas las tablas.
 - `supabase/esquema.sql` crea las tablas y `supabase/datos_iniciales.sql` carga los catálogos. Se ejecutan en Supabase > SQL Editor.
 - Los cambios posteriores van en `supabase/migraciones/`, numerados (`002_...sql`, `003_...sql`) y se aplican en orden. Cada uno debe poder ejecutarse más de una vez sin dañar nada.
-- **Tablas principales (propuesta, se confirma en la entrega 2):** establecimientos, comentarios, eventos (visitas y clics).
+- **Tablas principales:** establecimientos, categorias, comentarios, eventos (visitas y clics). Migraciones aplicadas: 002_permisos_servidor.sql.
 
 ### Variables de entorno
 | Nombre | Qué es |
