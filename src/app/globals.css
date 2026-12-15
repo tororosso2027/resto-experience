@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* Paleta de BRUMA (V1 aprobada). En la entrega 3 cada establecimiento podrá tener la suya. */
+:root {
+  color-scheme: light;
+  --fondo: #f4ede2;
+  --tarjeta: #fbf7f0;
+  --tinta: #2b1d14;
+  --suave: #6b5546;
+  --tierra: #9a6b45;
+  --linea: #d9cbb8;
+  --boton: #3a2619;
+  --boton-tinta: #f7f0e5;
+  --error: #8f2f1f;
+}
+
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-tarjeta: var(--tarjeta);
+  --color-tinta: var(--tinta);
+  --color-suave: var(--suave);
+  --color-tierra: var(--tierra);
+  --color-linea: var(--linea);
+  --color-boton: var(--boton);
+  --color-boton-tinta: var(--boton-tinta);
+  --color-error: var(--error);
+  --font-sans: var(--font-texto);
+  --font-serif: var(--font-titulos);
+}
+
+body {
+  background: #e7dccb;
+  color: var(--tinta);
+  font-family: var(--font-texto), system-ui, sans-serif;
+}
